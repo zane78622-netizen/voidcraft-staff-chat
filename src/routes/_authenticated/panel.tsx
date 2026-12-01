@@ -4,7 +4,7 @@ import { Fragment, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { listAccounts, setAccountPassword } from "@/lib/void/accounts.functions";
 import { toast } from "sonner";
-import { LayoutDashboard, ShieldCheck, Users, Ticket, Crown, LogOut, Search, Plus, Home, Settings, ScrollText, KeyRound, Crosshair, AlertCircle, MessageCircle } from "lucide-react";
+import { LayoutDashboard, ShieldCheck, Users, Ticket, Crown, LogOut, Search, Plus, Home, Settings, ScrollText, KeyRound, Crosshair, AlertCircle, MessageCircle, ClipboardList } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { rankClass, skinHead, COLOR_NAMES, colorLabel, colorVar, SITE_COLOR_DEFAULTS } from "@/lib/void/ranks";
 import { useOnline } from "@/lib/void/online";
@@ -64,12 +64,13 @@ const tabs = [
   { id: "members", label: "Membri", icon: Users },
   { id: "ranks", label: "Rankuri", icon: Crown },
   { id: "settings", label: "Setări", icon: Settings },
+  { id: "applications", label: "Aplicații", icon: ClipboardList },
   { id: "accounts", label: "Conturi", icon: KeyRound },
   { id: "tickets", label: "Tichete", icon: Ticket },
   { id: "complaints", label: "Reclamații", icon: Crosshair },
   { id: "unban", label: "Cereri unban", icon: AlertCircle },
 ] as const;
-const SUPPORT_TABS = ["tickets", "complaints", "unban"];
+const SUPPORT_TABS = ["tickets", "complaints", "unban", "applications"];
 type Tab = (typeof tabs)[number]["id"];
 
 function Panel() {
@@ -142,7 +143,7 @@ function Panel() {
             {tab === "staff" && <StaffList data={data} rankOf={rankOf} />}
             {tab === "members" && <Members data={data} rankOf={rankOf} myRank={myRank} canManage={can("staff")} userId={userId} />}
             {tab === "ranks" && <Ranks ranks={data.ranks} roles={data.roles} isFounder={can("*")} />}
-            {SUPPORT_TABS.includes(tab) && <Tickets key={tab} only={tab === "complaints" ? "Complaint" : tab === "unban" ? "Unban" : undefined} tickets={data.tickets} profiles={data.profiles} userId={userId} isStaff={can("tickets")} staffIds={new Set(data.roles.filter((r) => data.ranks.find((k) => k.id === r.rank_id)?.permissions.some((p) => p === "*" || p === "tickets")).map((r) => r.user_id))} />}
+            {SUPPORT_TABS.includes(tab) && <Tickets key={tab} only={tab === "applications" ? "Apply" : tab === "complaints" ? "Complaint" : tab === "unban" ? "Unban" : undefined} tickets={data.tickets} profiles={data.profiles} userId={userId} isStaff={can("tickets")} staffIds={new Set(data.roles.filter((r) => data.ranks.find((k) => k.id === r.rank_id)?.permissions.some((p) => p === "*" || p === "tickets")).map((r) => r.user_id))} />}
             {tab === "accounts" && myRank?.system_key === "developer" && <Accounts profiles={data.profiles} />}
             {tab === "settings" && <SettingsTab siteColors={data.siteColors} isFounder={can("*")} />}
             <button onClick={() => void signOut()} className="mt-10 flex items-center gap-2 text-sm text-muted-foreground hover:text-destructive lg:hidden"><LogOut className="h-4 w-4" /> Deconectare</button>
@@ -308,13 +309,16 @@ function Ranks({ ranks, roles, isFounder }: { ranks: Rank[]; roles: Data["roles"
 }
 
 const statusLabel: Record<string, string> = { Open: "Deschis", "In progress": "În lucru", Closed: "Închis" };
-const CATS = ["General", "BoxPvP", "Survival Earth", "Report", "Appeal", "Staff apply", "Media apply", "Complaint", "Unban"];
-const catLabel: Record<string, string> = { General: "General", BoxPvP: "BoxPvP", "Survival Earth": "Survival Earth", Report: "Raportare", Appeal: "Contestație", "Staff apply": "Staff apply", "Media apply": "Media apply", Complaint: "Reclamație", Unban: "Cerere unban" };
+const CATS = ["General", "BoxPvP", "Survival Earth", "Report", "Appeal", "Staff apply", "Media apply", "PCC apply", "Complaint", "Unban"];
+const APPLY = ["Staff apply", "Media apply", "PCC apply"];
+const NOT_GENERAL = ["Complaint", "Unban", ...APPLY];
+const catLabel: Record<string, string> = { General: "General", BoxPvP: "BoxPvP", "Survival Earth": "Survival Earth", Report: "Raportare", Appeal: "Contestație", "Staff apply": "Staff apply", "Media apply": "Media apply", "PCC apply": "PCC apply", Complaint: "Reclamație", Unban: "Cerere unban" };
 const catHint: Record<string, string> = {
   Report: "Numele jucătorului și ce regulă a încălcat.",
   Appeal: "Explică de ce crezi că sancțiunea a fost nedreaptă.",
   "Staff apply": "Spune-ne de ce vrei în echipă și cât timp ai liber.",
   "Media apply": "Trimite linkul canalului și ce conținut faci.",
+  "PCC apply": "Spune-ne de ce vrei în PCC și cât timp ai liber.",
   Complaint: "Descrie situația și numele jucătorului reclamat.",
   Unban: "Scrie numele contului și de ce crezi că banul e greșit.",
 };
@@ -322,6 +326,7 @@ const emptyExtra = { rank: "T-Helper", availability: "", discord: "", channel: "
 function composeBody(cat: string, e: typeof emptyExtra, body: string) {
   const lines: string[] = [];
   if (cat === "Staff apply") lines.push(`Rank aplicat: ${e.rank}`, `Disponibilitate: ${e.availability || "—"}`, `Discord: ${e.discord || "—"}`);
+  if (cat === "PCC apply") lines.push(`Disponibilitate: ${e.availability || "—"}`, `Discord: ${e.discord || "—"}`);
   if (cat === "Media apply") lines.push(`Canal: ${e.channel || "—"}`);
   if (cat === "Complaint") lines.push(`Reclamat: ${e.target || "—"}`);
   if (cat === "Unban") lines.push(`Cont: ${e.account || "—"}`);
@@ -334,10 +339,10 @@ function Tickets({ only, tickets: allTickets, profiles, userId, isStaff, staffId
   const qc = useQueryClient();
   const [chatId, setChatId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-  const tickets = allTickets.filter((t) => (only ? t.category === only : t.category !== "Complaint" && t.category !== "Unban"));
-  const cats = only ? [only] : CATS.filter((c) => c !== "Complaint" && c !== "Unban");
-  const startCat = only ?? "General";
-  const heading = only === "Complaint" ? "Reclamații" : only === "Unban" ? "Cereri unban" : "Tichete";
+  const tickets = allTickets.filter((t) => (only === "Apply" ? APPLY.includes(t.category) : only ? t.category === only : !NOT_GENERAL.includes(t.category)));
+  const cats = only === "Apply" ? APPLY : only ? [only] : CATS.filter((c) => !NOT_GENERAL.includes(c));
+  const startCat = only === "Apply" ? "Staff apply" : only ?? "General";
+  const heading = only === "Apply" ? "Aplicații" : only === "Complaint" ? "Reclamații" : only === "Unban" ? "Cereri unban" : "Tichete";
   const [form, setForm] = useState({ title: "", body: "", category: startCat });
   const [extra, setExtra] = useState(emptyExtra);
   const create = useMutation({
@@ -362,11 +367,11 @@ function Tickets({ only, tickets: allTickets, profiles, userId, isStaff, staffId
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <Title t={heading} s={isStaff ? `Toate ${only ? heading.toLowerCase() : "tichetele"} jucătorilor.` : "Primește ajutor de la echipa staff."} />
-        <button onClick={() => setOpen(!open)} className="flex items-center gap-2 rounded-xl bg-grad px-4 py-2.5 text-sm font-bold text-primary-foreground"><Plus className="h-4 w-4" /> {only === "Complaint" ? "Reclamație nouă" : only === "Unban" ? "Cerere nouă" : "Tichet nou"}</button>
+        <button onClick={() => setOpen(!open)} className="flex items-center gap-2 rounded-xl bg-grad px-4 py-2.5 text-sm font-bold text-primary-foreground"><Plus className="h-4 w-4" /> {only === "Apply" ? "Aplicație nouă" : only === "Complaint" ? "Reclamație nouă" : only === "Unban" ? "Cerere nouă" : "Tichet nou"}</button>
       </div>
       {open && (
         <form onSubmit={(e: FormEvent) => { e.preventDefault(); create.mutate(); }} className="mb-6 grid gap-3 rounded-2xl border border-border bg-card p-5">
-          {!only && <select aria-label="Categorie" className={field} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+          {(!only || only === "Apply") && <select aria-label="Categorie" className={field} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
             {cats.map((c) => <option key={c} value={c}>{catLabel[c] ?? c}</option>)}
           </select>}
           <p className="text-xs text-muted-foreground">{catHint[form.category] ?? "Scrie-ne ce ai nevoie."}</p>
@@ -375,6 +380,12 @@ function Tickets({ only, tickets: allTickets, profiles, userId, isStaff, staffId
               <select aria-label="Rank aplicat" className={field} value={extra.rank} onChange={(e) => setExtra({ ...extra, rank: e.target.value })}>
                 {["T-Helper", "Helper"].map((r) => <option key={r} value={r}>{r}</option>)}
               </select>
+              <input aria-label="Disponibilitate" placeholder="Disponibilitate (ex. 3 ore pe zi)" className={field} value={extra.availability} onChange={(e) => setExtra({ ...extra, availability: e.target.value })} />
+              <input aria-label="Discord" placeholder="Utilizator Discord" className={field} value={extra.discord} onChange={(e) => setExtra({ ...extra, discord: e.target.value })} />
+            </>
+          )}
+          {form.category === "PCC apply" && (
+            <>
               <input aria-label="Disponibilitate" placeholder="Disponibilitate (ex. 3 ore pe zi)" className={field} value={extra.availability} onChange={(e) => setExtra({ ...extra, availability: e.target.value })} />
               <input aria-label="Discord" placeholder="Utilizator Discord" className={field} value={extra.discord} onChange={(e) => setExtra({ ...extra, discord: e.target.value })} />
             </>
