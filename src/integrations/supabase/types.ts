@@ -77,6 +77,19 @@ export type Database = {
         }
         Relationships: []
       }
+      site_owners: {
+        Row: {
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          user_id: string
+        }
+        Update: {
+          user_id?: string
+        }
+        Relationships: []
+      }
       ticket_messages: {
         Row: {
           author_id: string
@@ -189,6 +202,7 @@ export type Database = {
     }
     Functions: {
       has_perm: { Args: { p: string; u: string }; Returns: boolean }
+      is_site_owner: { Args: { u: string }; Returns: boolean }
       rank_weight: { Args: { u: string }; Returns: number }
       set_member_rank: {
         Args: { new_rank: string; target: string }
