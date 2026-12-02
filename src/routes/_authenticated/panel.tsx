@@ -108,7 +108,7 @@ function Panel() {
       <aside className="relative z-10 border-b border-border bg-card/60 p-5 lg:sticky lg:top-0 lg:h-screen lg:border-b-0 lg:border-r">
         <Link to="/" className="font-display text-lg font-black tracking-wider">VOID<span className="text-gradient">CRAFT</span></Link>
         <nav className="mt-6 flex gap-1 overflow-x-auto lg:flex-col">
-          {tabs.filter((t) => t.id !== "accounts" || myRank?.system_key === "developer").map((t) => (<Fragment key={t.id}>
+          {tabs.filter((t) => t.id !== "accounts" || data?.isOwner).map((t) => (<Fragment key={t.id}>
             {t.id === "tickets" && <p className="hidden px-3 pb-1 pt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-muted-foreground lg:block">Suport</p>}
             <button key={t.id} onClick={() => setTab(t.id)}
               className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${tab === t.id ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-secondary hover:text-foreground"}`}>
@@ -147,7 +147,7 @@ function Panel() {
             {tab === "members" && <Members data={data} rankOf={rankOf} myRank={myRank} canManage={can("staff")} userId={userId} />}
             {tab === "ranks" && <Ranks ranks={data.ranks} roles={data.roles} isFounder={can("*")} />}
             {SUPPORT_TABS.includes(tab) && <Tickets key={tab} only={tab === "applications" ? "Apply" : tab === "complaints" ? "Complaint" : tab === "unban" ? "Unban" : undefined} tickets={data.tickets} profiles={data.profiles} userId={userId} isStaff={can("tickets")} staffIds={new Set(data.roles.filter((r) => data.ranks.find((k) => k.id === r.rank_id)?.permissions.some((p) => p === "*" || p === "tickets")).map((r) => r.user_id))} />}
-            {tab === "accounts" && myRank?.system_key === "developer" && <Accounts profiles={data.profiles} />}
+            {tab === "accounts" && data.isOwner && <Accounts profiles={data.profiles} />}
             {tab === "settings" && <SettingsTab siteColors={data.siteColors} isFounder={can("*")} />}
             <button onClick={() => void signOut()} className="mt-10 flex items-center gap-2 text-sm text-muted-foreground hover:text-destructive lg:hidden"><LogOut className="h-4 w-4" /> Deconectare</button>
           </>
@@ -495,7 +495,7 @@ function Accounts({ profiles }: { profiles: Profile[] }) {
   const list = (accounts ?? []).filter((a) => `${nameOf(a.id)} ${a.email}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
-      <Title t="Conturi" s="Vizibil doar pentru Developer. Schimbă parola oricărui cont." />
+      <Title t="Conturi" s="Vizibil doar pentru GrandPaKai. Schimbă parola oricărui cont." />
       <input aria-label="Caută cont" placeholder="Caută după nume sau email" value={q} onChange={(e) => setQ(e.target.value)}
         className="mb-4 w-full max-w-md rounded-xl border border-input bg-background px-3 py-2 text-sm" />
       {isLoading && <p className="text-sm text-muted-foreground">Se încarcă…</p>}

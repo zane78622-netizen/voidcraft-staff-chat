@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Conturi vizibil și accesibil doar ownerului GrandPaKai
+- [x] Verificare acces owner și refuz pentru alt Developer
+
 - [x] GrandPaKai poate acorda orice grad fără etichetă Owner
 - [x] Verificare acordare Developer și protecția accesului celorlalți
 

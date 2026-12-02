@@ -32,6 +32,7 @@ use the editor.
 - Homepage is a single landing page in src/routes/index.tsx; particles live in src/components/void/Particles.tsx (canvas, respects reduced motion). Why: one scrolling info page ending in the panel section.
 - Ranks live in public.ranks + public.user_roles (one rank per user); set_member_rank enforces lower-rank management except for accounts in protected public.site_owners. Why: the owner exception must be validated in the database, never inferred from a username or browser storage.
 - Owner identity is bound to an existing account in public.site_owners; grant_initial_founder and set_member_rank use this identity rather than editable usernames. Why: copying or changing a Minecraft name must never grant ownership or bypass its protection.
+- Account-management server functions verify site_owners through the authenticated caller client before loading the admin client; the panel uses the same protected ownership for visibility. Why: a Developer rank alone must not expose account data or password changes.
 - Sign-up stores the Minecraft username in auth metadata; a trigger creates public.profiles. Why: one source for usernames.
 - Section colors (BoxPvP, Survival Earth) live in public.site_colors as palette names, changed only via the set_site_color RPC (Founder, '*'); UI maps names with colorVar() in src/lib/void/ranks.ts. Why: editable from the panel without code changes.
 - Rules (regulament) live as static data in src/data/regulament.ts, shown at /regulament and /regulament/$categorie. Why: content edits without database changes.
