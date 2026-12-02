@@ -1,2 +1,0 @@
-ALTER TABLE public.tickets DROP CONSTRAINT tickets_category_check;
-ALTER TABLE public.tickets ADD CONSTRAINT tickets_category_check CHECK (category = ANY (ARRAY['General','BoxPvP','Survival Earth','Report','Appeal','Staff apply','Media apply','PCC apply','Complaint','Unban']));
