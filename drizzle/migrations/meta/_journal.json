@@ -5,43 +5,22 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1796138022124,
+      "when": 1796068711021,
       "tag": "0000_migration",
       "breakpoints": true
     },
     {
       "idx": 1,
       "version": "7",
-      "when": 1796138376530,
-      "tag": "0001_tickets_add_pcc_apply",
+      "when": 1796068862822,
+      "tag": "0001_migration",
       "breakpoints": true
     },
     {
       "idx": 2,
       "version": "7",
-      "when": 1796228838860,
-      "tag": "0002_add_ticket_support_categories",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1796229045790,
-      "tag": "0003_secure_hidden_owner_rank_access",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1796231044555,
-      "tag": "0004_add_other_issues_ticket_category",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1796300000000,
-      "tag": "0005_ticket_claim_transfer",
+      "when": 1796069303500,
+      "tag": "0002_migration",
       "breakpoints": true
     }
   ]
