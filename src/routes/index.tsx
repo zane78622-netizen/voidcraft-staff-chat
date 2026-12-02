@@ -29,6 +29,19 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
+function useHomeRanks() {
+  const { data } = useQuery({
+    queryKey: ["home_ranks"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("ranks").select("name,color,weight").order("weight", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+  if (!data?.length) return PUBLIC_RANKS;
+  return data.map((r) => ({ name: r.name, color: r.color, d: PUBLIC_RANKS.find((p) => p.name === r.name)?.d ?? "" }));
+}
+
 function DiscordIcon({ className = "" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
@@ -109,6 +122,7 @@ function useSiteColors() {
 }
 
 function Index() {
+  const ranks = useHomeRanks();
   const col = useSiteColors();
   const online = useOnline();
   return (
@@ -241,7 +255,7 @@ function Index() {
           <h3 className="mt-20 text-center font-display text-3xl font-black">Rankurile serverului</h3>
           <p className="mt-2 text-center text-muted-foreground">De la T-Helper la Founder — echipa care ține VoidCraft în viață.</p>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PUBLIC_RANKS.map((r) => (
+            {ranks.map((r) => (
               <div key={r.name} className={`rounded-2xl border bg-card p-5 transition hover:-translate-y-1 ${rankClass(r.color)}`}>
                 <p className="font-display text-xl font-black">{r.name}</p>
                 <p className="mt-1 text-sm text-muted-foreground">{r.d}</p>
