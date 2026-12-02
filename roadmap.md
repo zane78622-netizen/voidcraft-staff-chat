@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Categorie „Alte probleme” la tichete, lângă cele 4 existente
+- [x] „Box PvP” scris legat, „BoxPvP”, peste tot
+- [x] Verificare în browser cu un cont de test (formular, trimitere, salvare)
+
 - [x] Conturi vizibil și accesibil doar ownerului GrandPaKai
 - [x] Verificare acces owner și refuz pentru alt Developer
 

@@ -313,7 +313,7 @@ function Ranks({ ranks, roles, isFounder }: { ranks: Rank[]; roles: Data["roles"
 
 const statusLabel: Record<string, string> = { Open: "Deschis", "In progress": "În lucru", Closed: "Închis" };
 const NOT_GENERAL = ["Complaint", "Unban", ...APPLY];
-const catLabel: Record<string, string> = { General: "Probleme generale (legate de joc)", Bugs: "Probleme tehnice (Buguri)", Payment: "Plăți și facturi", Panel: "Probleme cu panoul", BoxPvP: "BoxPvP", "Survival Earth": "Survival Earth", Report: "Raportare", Appeal: "Contestație", "Staff apply": "Staff apply", "Media apply": "Media apply", "PCC apply": "PCC apply", Complaint: "Reclamație", Unban: "Cerere unban" };
+const catLabel: Record<string, string> = { General: "Probleme generale (legate de joc)", Bugs: "Probleme tehnice (Buguri)", Payment: "Plăți și facturi", Panel: "Probleme cu panoul", "Alte probleme": "Alte probleme", BoxPvP: "BoxPvP", "Survival Earth": "Survival Earth", Report: "Raportare", Appeal: "Contestație", "Staff apply": "Staff apply", "Media apply": "Media apply", "PCC apply": "PCC apply", Complaint: "Reclamație", Unban: "Cerere unban" };
 const catHint: Record<string, string> = {
   Report: "Numele jucătorului și ce regulă a încălcat.",
   Appeal: "Explică de ce crezi că sancțiunea a fost nedreaptă.",
