@@ -316,15 +316,17 @@ const catLabel: Record<string, string> = { General: "General", BoxPvP: "BoxPvP",
 const catHint: Record<string, string> = {
   Report: "Numele jucătorului și ce regulă a încălcat.",
   Appeal: "Explică de ce crezi că sancțiunea a fost nedreaptă.",
-  "Staff apply": "Spune-ne de ce vrei în echipă și cât timp ai liber.",
+  "Staff apply": "Deschide o aplicatie pentru a face parte din echiipa noastra!",
   "Media apply": "Trimite linkul canalului și ce conținut faci.",
   "PCC apply": "Spune-ne de ce vrei în PCC și cât timp ai liber.",
   Complaint: "Descrie situația și numele jucătorului reclamat.",
   Unban: "Scrie numele contului și de ce crezi că banul e greșit.",
 };
-const emptyExtra = { rank: "T-Helper", availability: "", discord: "", channel: "", target: "", account: "" };
+const SECTIONS = ["S-Earth", "Box PvP"];
+const emptyExtra = { rank: "T-Helper", availability: "", discord: "", channel: "", target: "", account: "", section: "S-Earth" };
 function composeBody(cat: string, e: typeof emptyExtra, body: string) {
   const lines: string[] = [];
+  if (APPLY.includes(cat)) lines.push(`Secțiune: ${e.section}`);
   if (cat === "Staff apply") lines.push(`Rank aplicat: ${e.rank}`, `Disponibilitate: ${e.availability || "—"}`, `Discord: ${e.discord || "—"}`);
   if (cat === "PCC apply") lines.push(`Disponibilitate: ${e.availability || "—"}`, `Discord: ${e.discord || "—"}`);
   if (cat === "Media apply") lines.push(`Canal: ${e.channel || "—"}`);
@@ -375,6 +377,11 @@ function Tickets({ only, tickets: allTickets, profiles, userId, isStaff, staffId
             {cats.map((c) => <option key={c} value={c}>{catLabel[c] ?? c}</option>)}
           </select>}
           <p className="text-xs text-muted-foreground">{catHint[form.category] ?? "Scrie-ne ce ai nevoie."}</p>
+          {APPLY.includes(form.category) && (
+            <select aria-label="Pe ce secțiune" className={field} value={extra.section} onChange={(e) => setExtra({ ...extra, section: e.target.value })}>
+              {SECTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          )}
           {form.category === "Staff apply" && (
             <>
               <select aria-label="Rank aplicat" className={field} value={extra.rank} onChange={(e) => setExtra({ ...extra, rank: e.target.value })}>
