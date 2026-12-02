@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { rankClass, skinHead, COLOR_NAMES, colorLabel, colorVar, SITE_COLOR_DEFAULTS } from "@/lib/void/ranks";
 import { useOnline } from "@/lib/void/online";
 import { passwordChangeError } from "@/lib/void/password";
+import { SUPPORT_CATEGORIES, APPLICATION_CATEGORIES as APPLY, TICKET_SECTIONS as SECTIONS, emptyTicketExtra as emptyExtra, composeTicketBody as composeBody } from "@/lib/void/tickets";
 import { Particles } from "@/components/void/Particles";
 import { TicketChat } from "@/components/void/TicketChat";
 import bannerImg from "@/assets/panel-void-islands.jpg";
@@ -309,10 +310,8 @@ function Ranks({ ranks, roles, isFounder }: { ranks: Rank[]; roles: Data["roles"
 }
 
 const statusLabel: Record<string, string> = { Open: "Deschis", "In progress": "În lucru", Closed: "Închis" };
-const CATS = ["General", "BoxPvP", "Survival Earth", "Report", "Appeal", "Staff apply", "Media apply", "PCC apply", "Complaint", "Unban"];
-const APPLY = ["Staff apply", "Media apply", "PCC apply"];
 const NOT_GENERAL = ["Complaint", "Unban", ...APPLY];
-const catLabel: Record<string, string> = { General: "General", BoxPvP: "BoxPvP", "Survival Earth": "Survival Earth", Report: "Raportare", Appeal: "Contestație", "Staff apply": "Staff apply", "Media apply": "Media apply", "PCC apply": "PCC apply", Complaint: "Reclamație", Unban: "Cerere unban" };
+const catLabel: Record<string, string> = { General: "Probleme generale (legate de joc)", Bugs: "Probleme tehnice (Buguri)", Payment: "Plăți și facturi", Panel: "Probleme cu panoul", BoxPvP: "BoxPvP", "Survival Earth": "Survival Earth", Report: "Raportare", Appeal: "Contestație", "Staff apply": "Staff apply", "Media apply": "Media apply", "PCC apply": "PCC apply", Complaint: "Reclamație", Unban: "Cerere unban" };
 const catHint: Record<string, string> = {
   Report: "Numele jucătorului și ce regulă a încălcat.",
   Appeal: "Explică de ce crezi că sancțiunea a fost nedreaptă.",
@@ -322,18 +321,6 @@ const catHint: Record<string, string> = {
   Complaint: "Descrie situația și numele jucătorului reclamat.",
   Unban: "Scrie numele contului și de ce crezi că banul e greșit.",
 };
-const SECTIONS = ["S-Earth", "Box PvP"];
-const emptyExtra = { rank: "T-Helper", availability: "", discord: "", channel: "", target: "", account: "", section: "S-Earth" };
-function composeBody(cat: string, e: typeof emptyExtra, body: string) {
-  const lines: string[] = [];
-  if (APPLY.includes(cat)) lines.push(`Secțiune: ${e.section}`);
-  if (cat === "Staff apply") lines.push(`Rank aplicat: ${e.rank}`, `Disponibilitate: ${e.availability || "—"}`, `Discord: ${e.discord || "—"}`);
-  if (cat === "PCC apply") lines.push(`Disponibilitate: ${e.availability || "—"}`, `Discord: ${e.discord || "—"}`);
-  if (cat === "Media apply") lines.push(`Canal: ${e.channel || "—"}`);
-  if (cat === "Complaint") lines.push(`Reclamat: ${e.target || "—"}`);
-  if (cat === "Unban") lines.push(`Cont: ${e.account || "—"}`);
-  return lines.length ? `${lines.join("\n")}\n\n${body}` : body;
-}
 const permLabel: Record<string, string> = { tickets: "tichete", punishments: "sancțiuni", applications: "aplicații", staff: "staff" };
 const statusClass: Record<string, string> = { Open: "text-earth", "In progress": "text-rank-gold", Closed: "text-muted-foreground" };
 
@@ -342,7 +329,7 @@ function Tickets({ only, tickets: allTickets, profiles, userId, isStaff, staffId
   const [chatId, setChatId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const tickets = allTickets.filter((t) => (only === "Apply" ? APPLY.includes(t.category) : only ? t.category === only : !NOT_GENERAL.includes(t.category)));
-  const cats = only === "Apply" ? APPLY : only ? [only] : CATS.filter((c) => !NOT_GENERAL.includes(c));
+  const cats = only === "Apply" ? APPLY : only ? [only] : SUPPORT_CATEGORIES;
   const startCat = only === "Apply" ? "Staff apply" : only ?? "General";
   const heading = only === "Apply" ? "Aplicații" : only === "Complaint" ? "Reclamații" : only === "Unban" ? "Cereri unban" : "Tichete";
   const [form, setForm] = useState({ title: "", body: "", category: startCat });
@@ -368,7 +355,7 @@ function Tickets({ only, tickets: allTickets, profiles, userId, isStaff, staffId
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <Title t={heading} s={isStaff ? `Toate ${only ? heading.toLowerCase() : "tichetele"} jucătorilor.` : "Primește ajutor de la echipa staff."} />
+        <Title t={heading} s={only === "Apply" ? "Deschide o aplicatie pentru a face parte din echiipa noastra!" : isStaff ? `Toate ${only ? heading.toLowerCase() : "tichetele"} jucătorilor.` : "Primește ajutor de la echipa staff."} />
         <button onClick={() => setOpen(!open)} className="flex items-center gap-2 rounded-xl bg-grad px-4 py-2.5 text-sm font-bold text-primary-foreground"><Plus className="h-4 w-4" /> {only === "Apply" ? "Aplicație nouă" : only === "Complaint" ? "Reclamație nouă" : only === "Unban" ? "Cerere nouă" : "Tichet nou"}</button>
       </div>
       {open && (
@@ -377,11 +364,9 @@ function Tickets({ only, tickets: allTickets, profiles, userId, isStaff, staffId
             {cats.map((c) => <option key={c} value={c}>{catLabel[c] ?? c}</option>)}
           </select>}
           <p className="text-xs text-muted-foreground">{catHint[form.category] ?? "Scrie-ne ce ai nevoie."}</p>
-          {APPLY.includes(form.category) && (
-            <select aria-label="Pe ce secțiune" className={field} value={extra.section} onChange={(e) => setExtra({ ...extra, section: e.target.value })}>
-              {SECTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-          )}
+          <select aria-label="Pe ce secțiune" className={field} value={extra.section} onChange={(e) => setExtra({ ...extra, section: e.target.value })}>
+            {SECTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
+          </select>
           {form.category === "Staff apply" && (
             <>
               <select aria-label="Rank aplicat" className={field} value={extra.rank} onChange={(e) => setExtra({ ...extra, rank: e.target.value })}>

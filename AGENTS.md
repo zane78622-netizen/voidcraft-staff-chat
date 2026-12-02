@@ -36,3 +36,4 @@ use the editor.
 - Section colors (BoxPvP, Survival Earth) live in public.site_colors as palette names, changed only via the set_site_color RPC (Founder, '*'); UI maps names with colorVar() in src/lib/void/ranks.ts. Why: editable from the panel without code changes.
 - Rules (regulament) live as static data in src/data/regulament.ts, shown at /regulament and /regulament/$categorie. Why: content edits without database changes.
 - Ticket conversations live in public.ticket_messages; owner and staff with the "tickets" permission can write while the ticket is not Closed (RLS). The chat (src/components/void/TicketChat.tsx) polls every 4s. Why: staff and players talk inside every ticket category (applications, complaints, unban).
+- Ticket category options and body composition live in src/lib/void/tickets.ts; preserve the selected section in the ticket body. Why: one tested submission path for support tickets and applications without changing existing records.

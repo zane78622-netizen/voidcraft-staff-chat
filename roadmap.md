@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Categoriile de tichete din poză și selecția secțiunii pentru fiecare tichet
+- [x] Verificarea trimiterii și afișării secțiunii în panou
+- [x] Textul „Deschide o aplicatie pentru a face parte din echiipa noastra!” în locul indicat în a doua poză
+
 - [x] Numele din panou să fie mai mic
 - [x] Staff apply ca și categorie de tichet
 - [x] Media apply ca și categorie de tichet
