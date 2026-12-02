@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] GrandPaKai poate acorda orice grad fără etichetă Owner
+- [x] Verificare acordare Developer și protecția accesului celorlalți
+
 - [x] Categoriile de tichete din poză și selecția secțiunii pentru fiecare tichet
 - [x] Verificarea trimiterii și afișării secțiunii în panou
 - [x] Textul „Deschide o aplicatie pentru a face parte din echiipa noastra!” în locul indicat în a doua poză

@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { rankClass, skinHead, COLOR_NAMES, colorLabel, colorVar, SITE_COLOR_DEFAULTS } from "@/lib/void/ranks";
 import { useOnline } from "@/lib/void/online";
 import { passwordChangeError } from "@/lib/void/password";
+import { canGrantRank, canManageMember } from "@/lib/void/rank-management";
 import { SUPPORT_CATEGORIES, APPLICATION_CATEGORIES as APPLY, TICKET_SECTIONS as SECTIONS, emptyTicketExtra as emptyExtra, composeTicketBody as composeBody } from "@/lib/void/tickets";
 import { Particles } from "@/components/void/Particles";
 import { TicketChat } from "@/components/void/TicketChat";
@@ -37,17 +38,18 @@ type TicketRow = { id: string; owner_id: string; category: string; title: string
 const panelQuery = (userId: string) => ({
   queryKey: ["panel", userId],
   queryFn: async () => {
-    const [ranks, profiles, roles, tickets, colors] = await Promise.all([
+    const [ranks, profiles, roles, tickets, colors, owner] = await Promise.all([
       supabase.from("ranks").select("*").order("weight", { ascending: false }),
       supabase.from("profiles").select("*").order("created_at"),
       supabase.from("user_roles").select("*"),
       supabase.from("tickets").select("*").order("created_at", { ascending: false }),
       supabase.from("site_colors").select("key,color"),
+      supabase.from("site_owners").select("user_id").eq("user_id", userId),
     ]);
-    const err = ranks.error ?? profiles.error ?? roles.error ?? tickets.error ?? colors.error;
+    const err = ranks.error ?? profiles.error ?? roles.error ?? tickets.error ?? colors.error ?? owner.error;
     if (err) throw err;
     const siteColors: Record<string, string> = { ...SITE_COLOR_DEFAULTS, ...Object.fromEntries((colors.data ?? []).map((c) => [c.key, c.color])) };
-    return { ranks: ranks.data as Rank[], profiles: profiles.data as Profile[], roles: roles.data ?? [], tickets: tickets.data as TicketRow[], siteColors };
+    return { ranks: ranks.data as Rank[], profiles: profiles.data as Profile[], roles: roles.data ?? [], tickets: tickets.data as TicketRow[], siteColors, isOwner: (owner.data?.length ?? 0) > 0 };
   },
 });
 
@@ -249,7 +251,7 @@ function Members({ data, rankOf, myRank, canManage, userId }: { data: Data; rank
       <div className="overflow-hidden rounded-2xl border border-border">
         {list.map((p) => {
           const r = rankOf(p.id);
-          const manageable = canManage && p.id !== userId && (r?.weight ?? 0) < myW;
+          const manageable = canManageMember(data.isOwner, canManage, p.id === userId, r?.weight ?? 0, myW);
           return (
             <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-border bg-card px-4 py-3 last:border-b-0">
               <div className="flex min-w-0 items-center gap-3">
@@ -261,7 +263,7 @@ function Members({ data, rankOf, myRank, canManage, userId }: { data: Data; rank
                   onChange={(e) => setRank.mutate({ target: p.id, rank: e.target.value || null })}
                   className="rounded-lg border border-input bg-background px-2 py-1.5 text-sm">
                   <option value="">Jucător</option>
-                  {data.ranks.filter((k) => k.weight < myW).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
+                  {data.ranks.filter((k) => canGrantRank(data.isOwner, k.weight, myW)).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}
                 </select>
               ) : <RankBadge rank={r} />}
             </div>
