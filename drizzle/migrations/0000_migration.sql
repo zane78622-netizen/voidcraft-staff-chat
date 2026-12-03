@@ -30,7 +30,7 @@ INSERT INTO public.ranks(name,color,weight,permissions,system_key) VALUES
 ('Secretar','cyan',50,ARRAY['tickets','punishments','applications','staff'],'secretar'),
 ('Manager','pink',60,ARRAY['tickets','punishments','applications','staff'],'manager'),
 ('T-Manager','pink',63,ARRAY['tickets','punishments','applications','staff'],'t-manager'),
-('Developer','cyan',66,ARRAY['*'],'developer'),
+('Developer','cyan',60,ARRAY['*'],'developer'),
 ('Co-Founder','gold',70,ARRAY['*'],'co-founder'),
 ('Founder','violet',80,ARRAY['*'],'founder');
 
