@@ -134,7 +134,6 @@ export type Database = {
         Row: {
           body: string
           category: string
-          claimed_by: string | null
           created_at: string
           id: string
           owner_id: string
@@ -145,7 +144,6 @@ export type Database = {
         Insert: {
           body: string
           category?: string
-          claimed_by?: string | null
           created_at?: string
           id?: string
           owner_id?: string
@@ -155,7 +153,6 @@ export type Database = {
         Update: {
           body?: string
           category?: string
-          claimed_by?: string | null
           created_at?: string
           id?: string
           owner_id?: string
