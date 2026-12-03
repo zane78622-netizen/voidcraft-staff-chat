@@ -22,7 +22,8 @@
 - [x] Verificare în browser cu un cont de test
 - [x] Chat cu particule în fiecare tichet (aplicații staff/media, reclamații, unban)
 
-- [ ] Butoane colorate în conversație: Revendică, Închide, Transferă pentru staff la tichete și reclamații
-- [ ] Acceptat, Acceptat în teste, Refuzat pentru Staff apply
-- [ ] Retragerea propriei reclamații de către jucător
-- [ ] Aplicarea regulilor în baza de date și verificarea completă cu conturi de test
+- [x] Butoane colorate în conversație: Revendică, Închide, Transferă pentru staff la tichete și reclamații
+- [x] Acceptat, Acceptat în teste, Refuzat pentru Staff apply
+- [x] Retragerea propriei reclamații de către jucător
+- [x] Reguli aplicate în baza de date, 8 teste automate și verificare live pentru retragerea jucătorului
+- [ ] Verificare live pentru acțiunile staff — blocată de refuzul autentificării contului staff de test
