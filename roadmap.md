@@ -21,3 +21,8 @@
 - [x] Cereri unban ca și categorie de tichet
 - [x] Verificare în browser cu un cont de test
 - [x] Chat cu particule în fiecare tichet (aplicații staff/media, reclamații, unban)
+
+- [ ] Butoane colorate în conversație: Revendică, Închide, Transferă pentru staff la tichete și reclamații
+- [ ] Acceptat, Acceptat în teste, Refuzat pentru Staff apply
+- [ ] Retragerea propriei reclamații de către jucător
+- [ ] Aplicarea regulilor în baza de date și verificarea completă cu conturi de test

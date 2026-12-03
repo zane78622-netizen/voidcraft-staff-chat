@@ -134,6 +134,7 @@ export type Database = {
         Row: {
           body: string
           category: string
+          claimed_by: string | null
           created_at: string
           id: string
           owner_id: string
@@ -144,6 +145,7 @@ export type Database = {
         Insert: {
           body: string
           category?: string
+          claimed_by?: string | null
           created_at?: string
           id?: string
           owner_id?: string
@@ -153,6 +155,7 @@ export type Database = {
         Update: {
           body?: string
           category?: string
+          claimed_by?: string | null
           created_at?: string
           id?: string
           owner_id?: string
@@ -160,6 +163,13 @@ export type Database = {
           title?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "tickets_claimed_by_fkey"
+            columns: ["claimed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tickets_owner_id_fkey"
             columns: ["owner_id"]

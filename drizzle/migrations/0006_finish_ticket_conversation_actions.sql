@@ -1,0 +1,1 @@
+COMMENT ON COLUMN public.tickets.claimed_by IS 'Membrul staff care a revendicat sau căruia i-a fost transferat tichetul.';
